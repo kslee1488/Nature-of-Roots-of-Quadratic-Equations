@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature of Roots of Quadratic Equations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%;
+            background: #3b82f6; cursor: pointer; margin-top: -6px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 6px; cursor: pointer; background: #e2e8f0; border-radius: 3px;
+        }
+        input[type=range]:focus { outline: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-6 py-4 flex-shrink-0 shadow-sm z-20 flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Interactive Quadratic Roots</h1>
+            <p class="text-sm text-slate-500">Explore how the discriminant (Δ) determines the nature of roots.</p>
+        </div>
+        <div class="flex gap-2">
+            <button id="nav-explorer" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors">Explorer</button>
+            <button id="nav-quiz1" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg font-medium shadow-sm transition-colors">Quiz 1</button>
+            <button id="nav-quiz2" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg font-medium shadow-sm transition-colors">Quiz 2</button>
+        </div>
+    </header>
+
+    <!-- EXPLORER VIEW -->
+    <div id="explorer-view" class="flex flex-col md:flex-row flex-1 overflow-hidden">
+        
+        <!-- Sidebar Controls -->
+        <div class="w-full md:w-1/2 md:shrink-0 min-w-0 overflow-x-hidden bg-white border-r border-slate-200 p-6 flex flex-col overflow-y-auto shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-10">
+            
+            <div class="mb-6 bg-slate-100 rounded-xl p-4 text-center">
+                <div class="text-lg text-slate-600 mb-1">Equation Form</div>
+                <div class="text-2xl font-semibold text-slate-800" id="equation-display">
+                    y = ax<sup>2</sup> + bx + c
+                </div>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-6 mb-8">
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="font-medium text-slate-700">Coefficient a</label>
+                        <span id="val-a" class="text-blue-600 font-bold bg-blue-50 px-2 rounded">1.0</span>
+                    </div>
+                    <input type="range" id="slider-a" min="-5" max="5" step="0.1" value="1">
+                </div>
+                
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="font-medium text-slate-700">Coefficient b</label>
+                        <span id="val-b" class="text-blue-600 font-bold bg-blue-50 px-2 rounded">0.0</span>
+                    </div>
+                    <input type="range" id="slider-b" min="-10" max="10" step="0.1" value="0">
+                </div>
+
+                <div>
+                    <div class="flex justify-between mb-2">
+                        <label class="font-medium text-slate-700">Constant c</label>
+                        <span id="val-c" class="text-blue-600 font-bold bg-blue-50 px-2 rounded">-4.0</span>
+                    </div>
+                    <input type="range" id="slider-c" min="-10" max="10" step="0.1" value="-4">
+                </div>
+            </div>
+
+            <!-- Discriminant Analysis -->
+            <div class="mt-auto">
+                <h3 class="text-lg font-bold text-slate-800 mb-3 border-b pb-2">Discriminant Analysis</h3>
+                <div class="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                    <div class="text-sm text-slate-500 mb-1" id="formula-display">Formula: \Delta = b^2 - 4ac</div>
+                    <div class="text-sm mb-3 text-slate-700" id="discriminant-calc">
+                        \Delta = (0)^2 - 4(1)(-4)
+                    </div>
+                    
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="text-3xl font-bold" id="discriminant-value">16.00</div>
+                        <div id="discriminant-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                            \Delta > 0
+                        </div>
+                    </div>
+                    
+                    <div id="nature-text" class="text-sm font-medium mt-3">
+                        Two distinct real roots.
+                    </div>
+                    <div id="roots-display" class="text-sm text-slate-600 mt-2">
+                        x = 2.00, x = -2.00
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphing Area -->
+        <div class="w-full md:w-1/2 md:shrink-0 min-w-0 bg-slate-50 relative p-4 md:p-8 flex items-center justify-center">
+            <div class="w-full h-full bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative" id="canvas-container">
+                <canvas id="graph"></canvas>
+                <!-- Floating Info Panel -->
+                <div class="absolute top-4 left-4 bg-white/90 backdrop-blur-sm p-3 rounded-lg shadow border border-slate-200 pointer-events-none">
+                    <ul class="text-xs space-y-1.5 text-slate-600">
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> Parabola</li>
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Real Roots (x-intercepts)</li>
+                        <li class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Vertex</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUIZ VIEW (Hidden by default) -->
+    <div id="quiz-view" class="hidden flex-1 bg-slate-100 overflow-y-auto flex items-center justify-center p-6">
+        
+        <!-- Setup Phase -->
+        <div id="quiz-setup" class="bg-white p-8 rounded-2xl shadow-md border border-slate-200 text-center w-full max-w-md">
+            <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-2">Test Your Knowledge</h2>
+            <p class="text-slate-500 mb-6">Let's see if you can calculate the discriminant and identify the roots without the explorer!</p>
+            
+            <div class="text-left mb-6">
+                <label class="block font-medium text-slate-700 mb-1">Enter your name to begin:</label>
+                <input type="text" id="player-name" placeholder="E.g., Gauss" class="w-full border border-slate-300 p-3 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all outline-none text-lg">
+            </div>
+            <button id="start-quiz-btn" class="bg-indigo-600 text-white px-4 py-3 rounded-lg hover:bg-indigo-700 w-full font-bold text-lg shadow-sm transition-colors">Start Quiz</button>
+        </div>
+
+        <!-- Active Quiz Phase -->
+        <div id="quiz-active" class="hidden bg-white p-6 md:p-10 rounded-2xl shadow-md border border-slate-200 w-full max-w-2xl flex flex-col">
+            <!-- Scoreboard -->
+            <div class="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-100 p-2 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                    </div>
+                    <div class="font-bold text-xl text-slate-700" id="display-name">Student</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm font-bold text-slate-400 uppercase tracking-wide">Score</div>
+                    <div class="font-bold text-3xl text-indigo-600 leading-none" id="display-score">0 / 0</div>
+                </div>
+            </div>
+
+            <!-- Quiz 1 Content -->
+            <div id="quiz1-content">
+                <!-- Question -->
+                <div class="mb-8 text-center bg-slate-50 py-8 rounded-xl border border-slate-100">
+                    <h3 class="text-slate-500 font-medium mb-3">Find the discriminant and number of real roots for:</h3>
+                    <div id="quiz-equation" class="text-4xl text-slate-800 tracking-wide">y = 2x^2 - 4x + 2</div>
+                </div>
+
+                <!-- Inputs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-2" id="quiz-disc-label">1. Discriminant (\Delta = b^2 - 4ac)</label>
+                        <input type="number" id="quiz-ans-disc" placeholder="Enter integer value" class="w-full border border-slate-300 p-3 text-lg rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-2">2. Number of Real Roots</label>
+                        <select id="quiz-ans-roots" class="w-full border border-slate-300 p-3 text-lg rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none bg-white">
+                            <option value="">-- Select --</option>
+                            <option value="0">0 (Complex roots)</option>
+                            <option value="1">1 (Repeated real root)</option>
+                            <option value="2">2 (Distinct real roots)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="quiz-feedback" class="hidden p-4 rounded-lg mb-6 text-center font-medium text-lg"></div>
+
+                <!-- Quiz Graph Container -->
+                <div id="quiz-canvas-container" class="hidden w-full h-64 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative mb-6">
+                    <canvas id="quiz-graph"></canvas>
+                </div>
+
+                <!-- Actions -->
+                <button id="quiz-submit-btn" class="bg-indigo-600 text-white px-4 py-3 rounded-lg hover:bg-indigo-700 w-full font-bold text-lg transition-colors shadow-sm">Submit Answer</button>
+                <button id="quiz-next-btn" class="hidden bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 w-full font-bold text-lg transition-colors shadow-sm">Next Question</button>
+            </div>
+
+            <!-- Quiz 2 Content -->
+            <div id="quiz2-content" class="hidden">
+                <!-- Question -->
+                <div class="mb-8 text-center bg-slate-50 py-8 rounded-xl border border-slate-100">
+                    <h3 class="text-slate-500 font-medium mb-1">Given the equation has <span id="quiz2-nature-text" class="font-bold text-indigo-600">two distinct real roots</span>:</h3>
+                    <p class="text-xs text-slate-400 mb-4">(Assume k ≠ 0)</p>
+                    <div id="quiz2-equation" class="text-4xl text-slate-800 tracking-wide mb-2">y = kx^2 - 4x + 2</div>
+                    <p class="text-slate-600 mt-4 font-medium">Find the range of constant k.</p>
+                </div>
+
+                <!-- Inputs -->
+                <div class="flex items-center justify-center gap-4 mb-8">
+                    <span class="text-3xl font-bold italic text-slate-700">k</span>
+                    <select id="quiz2-ans-sign" class="border border-slate-300 p-3 text-2xl rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none bg-white font-bold w-24 text-center cursor-pointer">
+                        <option value="">--</option>
+                        <option value="<">&lt;</option>
+                        <option value="=">=</option>
+                        <option value=">">&gt;</option>
+                    </select>
+                    <input type="number" id="quiz2-ans-val" class="w-32 border border-slate-300 p-3 text-xl rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-center font-bold" placeholder="e.g. -2">
+                </div>
+
+                <!-- Feedback -->
+                <div id="quiz2-feedback" class="hidden p-4 rounded-lg mb-6 text-center font-medium text-lg"></div>
+
+                <!-- Actions -->
+                <button id="quiz2-submit-btn" class="bg-indigo-600 text-white px-4 py-3 rounded-lg hover:bg-indigo-700 w-full font-bold text-lg transition-colors shadow-sm">Submit Answer</button>
+                <button id="quiz2-next-btn" class="hidden bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 w-full font-bold text-lg transition-colors shadow-sm">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GOOGLE APPS SCRIPT DATABASE INTEGRATION ---
+        const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxo_jLAw2bcaWv_hWyGf3SJrzS1Z2RpTJM4Lx_ggo1Rcw3ULEDeIEZtwBCVKpl69htg/exec"; 
+
+        // Send results asynchronously to Google Sheets database (does not block UI)
+        function sendQuizData() {
+            if (!APPS_SCRIPT_URL) return;
+            
+            const payload = {
+                name: displayName.textContent || "Student",
+                mode: currentMode,
+                correct: correctAnswers,
+                total: totalQuestions
+            };
+            
+            fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors", // Bypasses CORS redirect triggers seamlessly for Apps Script redirects
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            }).catch(err => console.error("Database sync failed:", err));
+        }
+
+        // --- DOM Elements (Explorer) ---
+        const canvas = document.getElementById('graph');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+        
+        const sliderA = document.getElementById('slider-a');
+        const sliderB = document.getElementById('slider-b');
+        const sliderC = document.getElementById('slider-c');
+        
+        const valA = document.getElementById('val-a');
+        const valB = document.getElementById('val-b');
+        const valC = document.getElementById('val-c');
+        
+        const equationDisplay = document.getElementById('equation-display');
+        const discriminantCalc = document.getElementById('discriminant-calc');
+        const discriminantValue = document.getElementById('discriminant-value');
+        const discriminantBadge = document.getElementById('discriminant-badge');
+        const natureText = document.getElementById('nature-text');
+        const rootsDisplay = document.getElementById('roots-display');
+
+        // Static labels for math rendering
+        const formulaDisplay = document.getElementById('formula-display');
+        const quizDiscLabel = document.getElementById('quiz-disc-label');
+
+        // --- DOM Elements (Mode & Quiz) ---
+        const navExplorer = document.getElementById('nav-explorer');
+        const navQuiz1 = document.getElementById('nav-quiz1');
+        const navQuiz2 = document.getElementById('nav-quiz2');
+        const explorerView = document.getElementById('explorer-view');
+        const quizView = document.getElementById('quiz-view');
+        
+        const quizSetup = document.getElementById('quiz-setup');
+        const quizActive = document.getElementById('quiz-active');
+        const quiz1Content = document.getElementById('quiz1-content');
+        const quiz2Content = document.getElementById('quiz2-content');
+        
+        const playerNameInput = document.getElementById('player-name');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const displayName = document.getElementById('display-name');
+        const displayScore = document.getElementById('display-score');
+        
+        const quizEquation = document.getElementById('quiz-equation');
+        const quizAnsDisc = document.getElementById('quiz-ans-disc');
+        const quizAnsRoots = document.getElementById('quiz-ans-roots');
+        
+        const quizSubmitBtn = document.getElementById('quiz-submit-btn');
+        const quizNextBtn = document.getElementById('quiz-next-btn');
+        const quizFeedback = document.getElementById('quiz-feedback');
+        
+        const quizCanvas = document.getElementById('quiz-graph');
+        const quizCtx = quizCanvas.getContext('2d');
+        const quizContainer = document.getElementById('quiz-canvas-container');
+
+        // Quiz 2 DOM Elements
+        const quiz2Equation = document.getElementById('quiz2-equation');
+        const quiz2NatureText = document.getElementById('quiz2-nature-text');
+        const quiz2AnsSign = document.getElementById('quiz2-ans-sign');
+        const quiz2AnsVal = document.getElementById('quiz2-ans-val');
+        const quiz2Feedback = document.getElementById('quiz2-feedback');
+        const quiz2SubmitBtn = document.getElementById('quiz2-submit-btn');
+        const quiz2NextBtn = document.getElementById('quiz2-next-btn');
+
+        // --- State Variables ---
+        let a = parseFloat(sliderA.value);
+        let b = parseFloat(sliderB.value);
+        let c = parseFloat(sliderC.value);
+        
+        const graphBounds = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
+        
+        let currentMode = 'explorer'; // 'explorer', 'quiz1', 'quiz2'
+        let hasPlayerName = false;
+        let correctAnswers = 0;
+        let totalQuestions = 0;
+        let currentQuiz = { a: 0, b: 0, c: 0, D: 0, roots: 0 };
+        let currentQuiz2 = {};
+        let autoAdvanceTimer = null;
+
+        // --- Shared Math Formatting Helpers ---
+        function formatTerm(coef, variable, isFirst) {
+            if (coef === 0) return '';
+            let term = '';
+            let absCoef = Math.abs(coef);
+            
+            if (coef < 0) {
+                term += isFirst ? '-' : ' - ';
+            } else if (!isFirst) {
+                term += ' + ';
+            }
+
+            if (absCoef !== 1 || variable === '') {
+                term += absCoef;
+            } else if (absCoef === 1 && variable === '') {
+                term += '1';
+            }
+
+            term += variable;
+            return term;
+        }
+
+        function renderLatex(element, texString) {
+            if (window.katex) {
+                katex.render(texString, element, { throwOnError: false, displayMode: true });
+            } else {
+                element.innerHTML = texString;
+            }
+        }
+
+        // Replaces accidental standalone double zeros with a single zero
+        // while safely keeping actual numbers like 100 intact.
+        function cleanMathText(str) {
+            if (typeof str !== 'string') return str;
+            return str.replace(/(^|[^1-9])00([^1-9]|$)/g, '$10$2');
+        }
+
+        function renderInlineLatex(element, texString) {
+            if (window.katex) {
+                katex.render(texString, element, { throwOnError: false, displayMode: false });
+            } else {
+                element.innerHTML = texString;
+            }
+        }
+
+        // --- EXPLORER LOGIC ---
+        function updateEquationText() {
+            let eq = 'y = ';
+            let termA = formatTerm(a, 'x^2', true);
+            let termB = formatTerm(b, 'x', termA === '');
+            let termC = formatTerm(c, '', termA === '' && termB === '');
+            
+            if (termA === '' && termB === '' && termC === '') eq += '0';
+            else eq += termA + termB + termC;
+            
+            renderLatex(equationDisplay, eq);
+        }
+
+        function calculateAndRenderMath() {
+            valA.textContent = a.toFixed(1);
+            valB.textContent = b.toFixed(1);
+            valC.textContent = c.toFixed(1);
+            updateEquationText();
+
+            const D = (b * b) - (4 * a * c);
+            const bStr = b < 0 ? `(${b})` : b;
+            const aStr = a < 0 ? `(${a})` : a;
+            const cStr = c < 0 ? `(${c})` : c;
+            
+            renderInlineLatex(discriminantCalc, cleanMathText(`\\Delta = ${bStr}^2 - 4(${aStr})(${cStr})`));
+            discriminantValue.textContent = D.toFixed(2);
+
+            if (a === 0) {
+                renderInlineLatex(discriminantBadge, "\\text{N/A}");
+                discriminantBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gray-200 text-gray-700";
+                natureText.textContent = "Linear Equation (a = 0)";
+                natureText.className = "text-sm font-medium mt-3 text-gray-700";
+                
+                if (b !== 0) {
+                    const root = -c / b;
+                    renderInlineLatex(rootsDisplay, cleanMathText(`x = ${root.toFixed(2)}`));
+                } else {
+                    rootsDisplay.textContent = c === 0 ? "Infinite solutions" : "No solution";
+                }
+            } else {
+                if (D > 0) {
+                    renderInlineLatex(discriminantBadge, "\\Delta > 0");
+                    discriminantBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-green-100 text-green-700 mt-1";
+                    natureText.textContent = "Two distinct real roots.";
+                    natureText.className = "text-sm font-medium mt-3 text-green-700";
+                    const root1 = (-b + Math.sqrt(D)) / (2 * a);
+                    const root2 = (-b - Math.sqrt(D)) / (2 * a);
+                    renderInlineLatex(rootsDisplay, cleanMathText(`x_1 = ${root1.toFixed(2)}, \\; x_2 = ${root2.toFixed(2)}`));
+                } else if (Math.abs(D) < 0.001) { 
+                    renderInlineLatex(discriminantBadge, "\\Delta = 0");
+                    discriminantBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-orange-100 text-orange-700 mt-1";
+                    natureText.textContent = "Two equal real roots (One repeated root).";
+                    natureText.className = "text-sm font-medium mt-3 text-orange-700";
+                    const root = -b / (2 * a);
+                    renderInlineLatex(rootsDisplay, cleanMathText(`x = ${root.toFixed(2)}`));
+                } else {
+                    renderInlineLatex(discriminantBadge, "\\Delta < 0");
+                    discriminantBadge.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-100 text-red-700 mt-1";
+                    natureText.textContent = "No real roots (Complex roots).";
+                    natureText.className = "text-sm font-medium mt-3 text-red-700";
+                    const realPart = (-b / (2 * a)).toFixed(2);
+                    const imagPart = (Math.sqrt(-D) / (2 * Math.abs(a))).toFixed(2);
+                    renderInlineLatex(rootsDisplay, cleanMathText(`x = ${realPart} \\pm ${imagPart}i`));
+                }
+            }
+        }
+
+        // --- CANVAS LOGIC ---
+        function drawCanvasGraph(targetCanvas, targetCtx, targetContainer, eqA, eqB, eqC) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = targetContainer.getBoundingClientRect();
+            
+            if (rect.width === 0 || rect.height === 0) return; // Hidden, skip drawing
+            
+            targetCanvas.width = rect.width * dpr;
+            targetCanvas.height = rect.height * dpr;
+            
+            // Set styles to ensure CSS handles the scaling properly
+            targetCanvas.style.width = `${rect.width}px`;
+            targetCanvas.style.height = `${rect.height}px`;
+
+            targetCtx.scale(dpr, dpr);
+
+            const tScaleX = rect.width / (graphBounds.xMax - graphBounds.xMin);
+            const tScaleY = rect.height / (graphBounds.yMax - graphBounds.yMin);
+            
+            const tOriginX = -graphBounds.xMin * tScaleX;
+            const tOriginY = graphBounds.yMax * tScaleY; 
+
+            const mapX = (x) => tOriginX + x * tScaleX;
+            const mapY = (y) => tOriginY - y * tScaleY;
+
+            targetCtx.clearRect(0, 0, targetCanvas.width / dpr, targetCanvas.height / dpr);
+
+            // Draw Grid
+            targetCtx.strokeStyle = '#f1f5f9';
+            targetCtx.lineWidth = 1;
+            targetCtx.beginPath();
+            for (let x = Math.ceil(graphBounds.xMin); x <= Math.floor(graphBounds.xMax); x++) {
+                targetCtx.moveTo(mapX(x), 0);
+                targetCtx.lineTo(mapX(x), rect.height);
+            }
+            for (let y = Math.ceil(graphBounds.yMin); y <= Math.floor(graphBounds.yMax); y++) {
+                targetCtx.moveTo(0, mapY(y));
+                targetCtx.lineTo(rect.width, mapY(y));
+            }
+            targetCtx.stroke();
+
+            // Draw Axes
+            targetCtx.strokeStyle = '#94a3b8';
+            targetCtx.lineWidth = 2;
+            targetCtx.beginPath();
+            targetCtx.moveTo(0, tOriginY);
+            targetCtx.lineTo(rect.width, tOriginY);
+            targetCtx.moveTo(tOriginX, 0);
+            targetCtx.lineTo(tOriginX, rect.height);
+            targetCtx.stroke();
+
+            // Labels
+            targetCtx.fillStyle = '#475569';
+            targetCtx.font = 'bold 14px sans-serif'; 
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'top';
+            
+            for (let x = graphBounds.xMin; x <= graphBounds.xMax; x += 2) {
+                if (x !== 0) {
+                    targetCtx.fillText(x, mapX(x), tOriginY + 8); 
+                    targetCtx.fillRect(mapX(x) - 1, tOriginY - 4, 2, 8); 
+                }
+            }
+
+            targetCtx.textAlign = 'right';
+            targetCtx.textBaseline = 'middle';
+            for (let y = graphBounds.yMin; y <= graphBounds.yMax; y += 2) {
+                if (y !== 0) {
+                    targetCtx.fillText(y, tOriginX - 8, mapY(y)); 
+                    targetCtx.fillRect(tOriginX - 4, mapY(y) - 1, 8, 2); 
+                }
+            }
+
+            // Draw Parabola
+            targetCtx.strokeStyle = '#3b82f6'; 
+            targetCtx.lineWidth = 3;
+            targetCtx.beginPath();
+            const step = 0.1;
+            let firstPoint = true;
+
+            for (let x = graphBounds.xMin; x <= graphBounds.xMax; x += step) {
+                const y = eqA * x * x + eqB * x + eqC;
+                if (y > graphBounds.yMax * 2 || y < graphBounds.yMin * 2) {
+                    if (!firstPoint) { targetCtx.stroke(); targetCtx.beginPath(); firstPoint = true; }
+                    continue;
+                }
+                if (firstPoint) { targetCtx.moveTo(mapX(x), mapY(y)); firstPoint = false; } 
+                else { targetCtx.lineTo(mapX(x), mapY(y)); }
+            }
+            targetCtx.stroke();
+
+            // Points of Interest
+            const D = (eqB * eqB) - (4 * eqA * eqC);
+            const drawTgtDot = (x, y, color) => {
+                if(x >= graphBounds.xMin && x <= graphBounds.xMax && y >= graphBounds.yMin && y <= graphBounds.yMax) {
+                    targetCtx.fillStyle = color;
+                    targetCtx.beginPath();
+                    targetCtx.arc(mapX(x), mapY(y), 5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.strokeStyle = '#ffffff';
+                    targetCtx.lineWidth = 2;
+                    targetCtx.stroke();
+                }
+            };
+
+            if (eqA !== 0) {
+                const vx = -eqB / (2 * eqA);
+                const vy = eqA * vx * vx + eqB * vx + eqC;
+                targetCtx.setLineDash([5, 5]);
+                targetCtx.strokeStyle = '#cbd5e1';
+                targetCtx.lineWidth = 1.5;
+                targetCtx.beginPath();
+                targetCtx.moveTo(mapX(vx), 0);
+                targetCtx.lineTo(mapX(vx), rect.height);
+                targetCtx.stroke();
+                targetCtx.setLineDash([]); 
+
+                drawTgtDot(vx, vy, '#22c55e'); 
+            }
+
+            if (eqA !== 0 && D >= 0) {
+                const root1 = (-eqB + Math.sqrt(D)) / (2 * eqA);
+                const root2 = (-eqB - Math.sqrt(D)) / (2 * eqA);
+                
+                drawTgtDot(root1, 0, '#ef4444'); 
+                if (D > 0) drawTgtDot(root2, 0, '#ef4444'); 
+            } else if (eqA === 0 && eqB !== 0) {
+                const root = -eqC / eqB;
+                drawTgtDot(root, 0, '#ef4444');
+            }
+        }
+
+        function renderGraph() {
+            drawCanvasGraph(canvas, ctx, container, a, b, c);
+        }
+
+        function resizeCanvas() {
+            if (currentMode === 'explorer') {
+                renderGraph();
+            } else {
+                if(!quizContainer.classList.contains('hidden')){
+                    drawCanvasGraph(quizCanvas, quizCtx, quizContainer, currentQuiz.a, currentQuiz.b, currentQuiz.c);
+                }
+            }
+        }
+
+        function updateAll() {
+            a = parseFloat(sliderA.value);
+            b = parseFloat(sliderB.value);
+            c = parseFloat(sliderC.value);
+            calculateAndRenderMath();
+            renderGraph();
+        }
+
+        // --- QUIZ & MODE LOGIC ---
+        function setMode(mode) {
+            if (currentMode === mode) return;
+            
+            // Strictly block switching between different quiz modes once any quiz is active
+            if (hasPlayerName && (mode === 'quiz1' || mode === 'quiz2') && (currentMode === 'quiz1' || currentMode === 'quiz2')) {
+                return; 
+            }
+
+            currentMode = mode;
+            
+            // Update Navigation Buttons
+            [navExplorer, navQuiz1, navQuiz2].forEach(btn => {
+                if (btn.id === `nav-${mode}`) {
+                    btn.className = "bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors";
+                } else {
+                    btn.className = "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg font-medium shadow-sm transition-colors";
+                }
+            });
+
+            if (mode === 'explorer') {
+                explorerView.classList.remove('hidden');
+                quizView.classList.add('hidden');
+                
+                // Reset Quiz state entirely when exiting to explorer
+                hasPlayerName = false;
+                quizSetup.classList.remove('hidden');
+                quizActive.classList.add('hidden');
+                updateNavButtonsState(); // Restore navigation buttons
+                
+                setTimeout(resizeCanvas, 50); 
+            } else {
+                explorerView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                
+                if (!hasPlayerName) {
+                    quizSetup.classList.remove('hidden');
+                    quizActive.classList.add('hidden');
+                    updateNavButtonsState();
+                } else {
+                    quizSetup.classList.add('hidden');
+                    quizActive.classList.remove('hidden');
+                    
+                    // Reset Score on mode switch
+                    correctAnswers = 0; 
+                    totalQuestions = 0;
+                    displayScore.textContent = `0 / 0`;
+                    
+                    if (mode === 'quiz1') {
+                        quiz1Content.classList.remove('hidden');
+                        quiz2Content.classList.add('hidden');
+                        generateQuestion();
+                    } else {
+                        quiz1Content.classList.add('hidden');
+                        quiz2Content.classList.remove('hidden');
+                        generateQuiz2Question();
+                    }
+                    updateNavButtonsState();
+                }
+            }
+        }
+
+        // Handles disabling/enabling of the other quiz mode navigation button
+        function updateNavButtonsState() {
+            if (hasPlayerName) {
+                if (currentMode === 'quiz1') {
+                    navQuiz2.disabled = true;
+                    navQuiz2.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    navQuiz1.disabled = false;
+                    navQuiz1.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                } else if (currentMode === 'quiz2') {
+                    navQuiz1.disabled = true;
+                    navQuiz1.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                    navQuiz2.disabled = false;
+                    navQuiz2.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                }
+            } else {
+                // Re-enable both when not in an active quiz
+                navQuiz1.disabled = false;
+                navQuiz1.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                navQuiz2.disabled = false;
+                navQuiz2.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+            }
+        }
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // --- QUIZ 1 ---
+        function generateQuestion() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            
+            let qa = 0;
+            while(qa === 0) qa = getRandomInt(-5, 5); 
+            let qb = getRandomInt(-10, 10);
+            let qc = getRandomInt(-10, 10);
+
+            let eqStr = 'y = ';
+            eqStr += formatTerm(qa, 'x^2', true);
+            eqStr += formatTerm(qb, 'x', false);
+            eqStr += formatTerm(qc, '', false);
+            
+            renderLatex(quizEquation, eqStr);
+
+            const calcD = (qb * qb) - (4 * qa * qc);
+            let calcRoots = 0;
+            if (calcD > 0) calcRoots = 2;
+            else if (calcD === 0) calcRoots = 1;
+
+            currentQuiz = { a: qa, b: qb, c: qc, D: calcD, roots: calcRoots };
+
+            quizAnsDisc.value = '';
+            quizAnsRoots.value = '';
+            quizFeedback.classList.add('hidden');
+            quizContainer.classList.add('hidden'); 
+            quizSubmitBtn.classList.remove('hidden');
+            quizNextBtn.classList.add('hidden');
+            quizNextBtn.textContent = "Next Question";
+            
+            quizAnsDisc.disabled = false;
+            quizAnsRoots.disabled = false;
+        }
+
+        function startQuiz() {
+            const name = playerNameInput.value.trim() || "Student";
+            displayName.textContent = name;
+            hasPlayerName = true;
+            correctAnswers = 0;
+            totalQuestions = 0;
+            displayScore.textContent = `${correctAnswers} / ${totalQuestions}`;
+            
+            quizSetup.classList.add('hidden');
+            quizActive.classList.remove('hidden');
+            
+            if (currentMode === 'quiz1') {
+                quiz1Content.classList.remove('hidden');
+                quiz2Content.classList.add('hidden');
+                generateQuestion();
+            } else {
+                quiz1Content.classList.add('hidden');
+                quiz2Content.classList.remove('hidden');
+                generateQuiz2Question();
+            }
+            updateNavButtonsState(); // Strictly disable the other quiz nav tab
+            sendQuizData(); // Initialize database record
+        }
+
+        function checkAnswer() {
+            const userD = parseInt(quizAnsDisc.value);
+            const userRoots = parseInt(quizAnsRoots.value);
+
+            if (isNaN(userD) || isNaN(userRoots)) {
+                alert("Please answer both questions before submitting.");
+                return;
+            }
+
+            const isDCorrect = userD === currentQuiz.D;
+            const isRootsCorrect = userRoots === currentQuiz.roots;
+
+            totalQuestions++;
+            quizFeedback.classList.remove('hidden');
+            quizContainer.classList.remove('hidden');
+
+            setTimeout(() => {
+                drawCanvasGraph(quizCanvas, quizCtx, quizContainer, currentQuiz.a, currentQuiz.b, currentQuiz.c);
+            }, 50); 
+
+            if (isDCorrect && isRootsCorrect) {
+                correctAnswers++;
+                displayScore.textContent = `${correctAnswers} / ${totalQuestions}`;
+                quizFeedback.className = "p-4 rounded-lg mb-6 text-center font-bold text-lg bg-green-100 text-green-800 border border-green-200";
+                quizFeedback.innerHTML = `🎉 Correct! Great job! <br><span class="text-sm font-normal text-green-700">Next question in 3s...</span>`;
+                
+                autoAdvanceTimer = setTimeout(generateQuestion, 3000);
+            } else {
+                displayScore.textContent = `${correctAnswers} / ${totalQuestions}`;
+                quizFeedback.className = "p-4 rounded-lg mb-6 text-center text-base bg-red-50 text-red-800 border border-red-200";
+                
+                let feedbackHtml = `<div class="font-bold mb-2">Not quite right.</div>`;
+                if (!isDCorrect) {
+                    feedbackHtml += `<div>The Discriminant (<span class="math-fb-inline"></span>) is <b>${currentQuiz.D}</b>.</div>`;
+                }
+                if (!isRootsCorrect) {
+                    const symbol = currentQuiz.D > 0 ? '> 0' : currentQuiz.D === 0 ? '= 0' : '< 0';
+                    feedbackHtml += `<div class="mt-2">Because <span class="math-fb-inline2"></span>, there are <b>${currentQuiz.roots}</b> real roots.</div>`;
+                }
+                quizFeedback.innerHTML = feedbackHtml;
+                
+                if (!isDCorrect) {
+                    renderInlineLatex(quizFeedback.querySelector('.math-fb-inline'), '\\Delta');
+                }
+                if (!isRootsCorrect) {
+                    const symbol = currentQuiz.D > 0 ? '> 0' : currentQuiz.D === 0 ? '= 0' : '< 0';
+                    renderInlineLatex(quizFeedback.querySelector('.math-fb-inline2'), `\\Delta ${symbol}`);
+                }
+            }
+
+            quizAnsDisc.disabled = true;
+            quizAnsRoots.disabled = true;
+            quizSubmitBtn.classList.add('hidden');
+            quizNextBtn.classList.remove('hidden');
+            
+            sendQuizData(); // Update user details and dynamically preserve highest score ratio
+        }
+
+        // --- QUIZ 2 LOGIC ---
+        function generateQuiz2Question() {
+            if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+            
+            // Pick a 'b' value that produces an integer P = b^2 / 4
+            const bList = [2, 4, 6, 8, -2, -4, -6, -8];
+            const qB = bList[Math.floor(Math.random() * bList.length)];
+            const P = (qB * qB) / 4;
+            
+            // Find all factors of P to ensure clean integer boundaries
+            let factors = [];
+            for (let i = 1; i <= P; i++) {
+                if (P % i === 0) {
+                    factors.push(i, -i);
+                }
+            }
+            
+            const isKConstant = Math.random() < 0.5;
+            let qA = null, qC = null;
+            const knownCoeff = factors[Math.floor(Math.random() * factors.length)];
+            const boundaryV = P / knownCoeff;
+            
+            if (isKConstant) qA = knownCoeff;
+            else qC = knownCoeff;
+            
+            // Nature: 0 (No real), 1 (Equal), 2 (Distinct)
+            const natureType = Math.floor(Math.random() * 3);
+            let natureStr = "";
+            let correctSign = "";
+            
+            if (natureType === 1) {
+                natureStr = "two equal real roots";
+                correctSign = "=";
+            } else if (natureType === 2) {
+                natureStr = "two distinct real roots"; // delta > 0
+                if (isKConstant) correctSign = (qA > 0) ? "<" : ">";
+                else correctSign = (qC > 0) ? "<" : ">";
+            } else {
+                natureStr = "no real roots"; // delta < 0
+                if (isKConstant) correctSign = (qA > 0) ? ">" : "<";
+                else correctSign = (qC > 0) ? ">" : "<";
+            }
+            
+            currentQuiz2 = { isKConstant, a: qA, b: qB, c: qC, boundary: boundaryV, correctSign, natureStr, natureType };
+
+            // Format LaTeX equation y = ...
+            let eqStr = 'y = ';
+            if (isKConstant) {
+                eqStr += formatTerm(qA, 'x^2', true);
+                eqStr += formatTerm(qB, 'x', false);
+                eqStr += ' + k'; 
+            } else {
+                eqStr += 'kx^2';
+                eqStr += formatTerm(qB, 'x', false);
+                eqStr += formatTerm(qC, '', false);
+            }
+
+            renderLatex(quiz2Equation, eqStr);
+            quiz2NatureText.textContent = natureStr;
+
+            // Reset UI
+            quiz2AnsSign.value = '';
+            quiz2AnsVal.value = '';
+            quiz2Feedback.classList.add('hidden');
+            quiz2SubmitBtn.classList.remove('hidden');
+            quiz2NextBtn.classList.add('hidden');
+            
+            quiz2AnsSign.disabled = false;
+            quiz2AnsVal.disabled = false;
+        }
+
+        function checkQuiz2Answer() {
+            const userSign = quiz2AnsSign.value;
+            const userVal = parseFloat(quiz2AnsVal.value);
+
+            if (!userSign || isNaN(userVal)) {
+                alert("Please select a sign and enter an integer value.");
+                return;
+            }
+
+            const isCorrect = (userSign === currentQuiz2.correctSign) && (userVal === currentQuiz2.boundary);
+            totalQuestions++;
+            quiz2Feedback.classList.remove('hidden');
+
+            // Set symbols and coefficients based on question type
+            const dSymbol = currentQuiz2.natureType === 2 ? "> 0" : (currentQuiz2.natureType === 1 ? "= 0" : "< 0");
+            const aValText = currentQuiz2.isKConstant ? currentQuiz2.a : "k";
+            const cValText = currentQuiz2.isKConstant ? "k" : currentQuiz2.c;
+            const bVal = currentQuiz2.b;
+            
+            const fourAC = 4 * (currentQuiz2.isKConstant ? currentQuiz2.a : currentQuiz2.c);
+            const coeffK = -fourAC;
+            const bSquared = bVal * bVal;
+            const rightHandSide = -bSquared;
+
+            // Build dynamic text for Step 1 (identifying coefficients)
+            const step1Text = currentQuiz2.isKConstant 
+                ? `a = ${currentQuiz2.a}, \\quad b = ${bVal}, \\quad c = k`
+                : `a = k, \\quad b = ${bVal}, \\quad c = ${currentQuiz2.c}`;
+
+            // Build Step 2 condition text (Single Equations, No =>)
+            const step2TextLine1 = `\\Delta ${dSymbol}`;
+            const step2TextLine2 = `b^2 - 4ac ${dSymbol}`;
+
+            // Build Step 3 condition text (Single Equations, No =>)
+            const step3TextLine1 = `(${bVal})^2 - 4(${aValText})(${cValText}) ${dSymbol} 0`;
+            const signSymbol = coeffK < 0 ? `- ${Math.abs(coeffK)}` : `+ ${coeffK}`;
+            const step3TextLine2 = `${bSquared} ${signSymbol}k ${dSymbol} 0`;
+
+            // Build Step 4 (Solving equation/inequality line-by-line, No =>)
+            const signStr = coeffK < 0 ? `- ${Math.abs(coeffK)}` : `+ ${coeffK}`;
+            
+            let derivationLines = [];
+            derivationLines.push(`${bSquared} ${signStr}k ${dSymbol} 0`);
+            derivationLines.push(`${coeffK}k ${dSymbol} ${rightHandSide}`);
+
+            if (coeffK < 0 && dSymbol !== "= 0") {
+                const flippedSymbol = dSymbol.startsWith('>') ? '<' : '>';
+                derivationLines.push(`\\text{Divide by negative coefficient (${coeffK}) and flip inequality:}`);
+                derivationLines.push(`k ${flippedSymbol} \\frac{${rightHandSide}}{${coeffK}}`);
+                derivationLines.push(`k ${currentQuiz2.correctSign} ${currentQuiz2.boundary}`);
+            } else {
+                const finalSymbol = dSymbol.startsWith('>') ? '>' : (dSymbol.startsWith('<') ? '<' : '=');
+                derivationLines.push(`k ${finalSymbol} \\frac{${rightHandSide}}{${coeffK}}`);
+                derivationLines.push(`k ${currentQuiz2.correctSign} ${currentQuiz2.boundary}`);
+            }
+
+            // Create step-by-step layout structure in feedback block (strictly one equation per line, no implications)
+            const baseFeedbackHtml = `
+                <div class="text-left bg-white p-5 rounded-xl border border-slate-200 mt-4 space-y-4 shadow-sm">
+                    <div class="font-bold text-slate-800 border-b border-slate-100 pb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" /></svg>
+                        Detailed Step-by-Step Solution:
+                    </div>
+                    
+                    <div class="space-y-4 text-sm text-slate-600">
+                        <!-- Step 1 -->
+                        <div>
+                            <span class="font-bold text-indigo-600 block mb-1">Step 1: Identify the Coefficients</span>
+                            <div class="pl-3 py-1 bg-slate-50 rounded font-semibold text-slate-700" id="q2-step-1-math"></div>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div>
+                            <span class="font-bold text-indigo-600 block mb-1">Step 2: State Root Condition</span>
+                            <div class="pl-3 mb-1">Since the equation has <span class="font-bold text-slate-800">${currentQuiz2.natureStr}</span>:</div>
+                            <div class="pl-3 py-1 bg-slate-50 rounded font-semibold text-slate-700 flex flex-col items-center gap-1.5">
+                                <div id="q2-step-2-l1"></div>
+                                <div id="q2-step-2-l2"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div>
+                            <span class="font-bold text-indigo-600 block mb-1">Step 3: Substitute and Simplify</span>
+                            <div class="pl-3 py-1 bg-slate-50 rounded font-semibold text-slate-700 flex flex-col items-center gap-1.5">
+                                <div id="q2-step-3-l1"></div>
+                                <div id="q2-step-3-l2"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4 -->
+                        <div>
+                            <span class="font-bold text-indigo-600 block mb-1">Step 4: Solve the Inequality for k Line-by-Line</span>
+                            <div class="pl-3 py-2 bg-slate-50 rounded space-y-1.5 font-semibold text-slate-700 flex flex-col items-center" id="q2-step-4-math-container">
+                                ${derivationLines.map((line, idx) => `<div class="w-full flex justify-center py-0.5" id="q2-step-4-l${idx}"></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (isCorrect) {
+                correctAnswers++;
+                displayScore.textContent = `${correctAnswers} / ${totalQuestions}`;
+                quiz2Feedback.className = "p-4 rounded-lg mb-6 bg-green-100 text-green-800 border border-green-200";
+                quiz2Feedback.innerHTML = `
+                    <div class="font-bold text-lg text-center mb-1">🎉 Correct! Outstanding algebra work!</div>
+                    <div class="text-sm text-center mb-4 text-green-700">Next question in 3s...</div>
+                    ${baseFeedbackHtml}
+                `;
+                
+                autoAdvanceTimer = setTimeout(generateQuiz2Question, 3000);
+            } else {
+                displayScore.textContent = `${correctAnswers} / ${totalQuestions}`;
+                quiz2Feedback.className = "p-4 rounded-lg mb-6 bg-red-50 text-red-800 border border-red-200";
+                quiz2Feedback.innerHTML = `
+                    <div class="font-bold text-lg text-center mb-1">Not quite right.</div>
+                    <div class="text-base text-center mb-4">The correct range is <b class="font-bold text-red-700 text-lg">k ${currentQuiz2.correctSign} ${currentQuiz2.boundary}</b>.</div>
+                    ${baseFeedbackHtml}
+                `;
+            }
+
+            // Render all KaTeX steps dynamically to avoid layout issues, safely replacing 00 with 0
+            renderInlineLatex(document.getElementById('q2-step-1-math'), cleanMathText(step1Text));
+            renderInlineLatex(document.getElementById('q2-step-2-l1'), cleanMathText(step2TextLine1));
+            renderInlineLatex(document.getElementById('q2-step-2-l2'), cleanMathText(step2TextLine2));
+            renderInlineLatex(document.getElementById('q2-step-3-l1'), cleanMathText(step3TextLine1));
+            renderInlineLatex(document.getElementById('q2-step-3-l2'), cleanMathText(step3TextLine2));
+            
+            derivationLines.forEach((line, idx) => {
+                const lineElement = document.getElementById(`q2-step-4-l${idx}`);
+                if (lineElement) {
+                    renderInlineLatex(lineElement, cleanMathText(line));
+                }
+            });
+
+            quiz2AnsSign.disabled = true;
+            quiz2AnsVal.disabled = true;
+            quiz2SubmitBtn.classList.add('hidden');
+            quiz2NextBtn.classList.remove('hidden');
+            
+            sendQuizData(); // Update user details and dynamically preserve highest score ratio
+        }
+
+        // --- Event Listeners ---
+        [sliderA, sliderB, sliderC].forEach(slider => { slider.addEventListener('input', updateAll); });
+        window.addEventListener('resize', resizeCanvas);
+        
+        navExplorer.addEventListener('click', () => setMode('explorer'));
+        navQuiz1.addEventListener('click', () => setMode('quiz1'));
+        navQuiz2.addEventListener('click', () => setMode('quiz2'));
+        
+        startQuizBtn.addEventListener('click', startQuiz);
+        quizSubmitBtn.addEventListener('click', checkAnswer);
+        quizNextBtn.addEventListener('click', generateQuestion);
+        
+        quiz2SubmitBtn.addEventListener('click', checkQuiz2Answer);
+        quiz2NextBtn.addEventListener('click', generateQuiz2Question);
+
+        playerNameInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') startQuiz(); });
+        quizAnsRoots.addEventListener('keypress', (e) => { if (e.key === 'Enter' && !quizSubmitBtn.classList.contains('hidden')) checkAnswer(); });
+        quiz2AnsVal.addEventListener('keypress', (e) => { if (e.key === 'Enter' && !quiz2SubmitBtn.classList.contains('hidden')) checkQuiz2Answer(); });
+
+        // --- Init ---
+        function initApp() {
+            if (window.katex) {
+                renderInlineLatex(formulaDisplay, 'Formula: \\Delta = b^2 - 4ac');
+                renderInlineLatex(quizDiscLabel, '1. Discriminant (\\Delta = b^2 - 4ac)');
+                calculateAndRenderMath();
+                setTimeout(resizeCanvas, 50);
+            } else {
+                setTimeout(initApp, 100);
+            }
+        }
+        
+        initApp();
+    </script>
+</body>
+</html>
